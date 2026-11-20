@@ -482,7 +482,7 @@ const dbcsTable = (name: string, single: boolean): Map<number, number> | null =>
 const DBCS_ALIAS: Record<string, string> = {
   CP932: 'CP932', ANSI_932: 'CP932',
   BIG5: 'BIG5', ANSI_950: 'BIG5',
-  GB2312: 'GB2312', ANSI_936: 'GB2312',
+  GB2312: 'GB2312', ANSI_936: 'CP936', CP936: 'CP936', GBK: 'CP936',
   CP949: 'CP949', ANSI_949: 'CP949', ANSI_1361: 'CP949',
   JOHAB: 'JOHAB'
 };

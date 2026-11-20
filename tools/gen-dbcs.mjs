@@ -7,12 +7,27 @@
  * Usage: node tools/gen-dbcs.mjs <dir-with-.TXT-tables>
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+
+/* A page whose source table is not in <dir> keeps its current generated
+   entry, so a partial table set can add a page without dropping others. */
+const current = existsSync(new URL('../src/text/dbcs.ts', import.meta.url))
+  ? readFileSync(new URL('../src/text/dbcs.ts', import.meta.url), 'utf8') : '';
+const keep = (section, name) => {
+  const at = current.indexOf(`export const ${section}`);
+  if (at < 0) return null;
+  const m = current.slice(at).match(new RegExp(`\\n  ${name}: '([^']*)',`));
+  return m ? m[1] : null;
+};
 
 const PAGES = [
   ['CP932', 'CP932.TXT'],
   ['BIG5', 'BIG5.TXT'],
   ['GB2312', 'GB2312.TXT'],
+  /* Windows-936 (GBK): the codepage AutoCAD writes as ANSI_936. A superset
+     of GB2312 in EUC form plus the GBK extension rows Chinese CAD drawings
+     use for names and annotations. */
+  ['CP936', 'CP936.TXT'],
   ['CP949', 'CP949.TXT'],
   ['JOHAB', 'JOHAB.TXT']
 ];
@@ -45,6 +60,10 @@ export const DBCS_PACKED: Record<string, string> = {
 `;
 
 for (const [name, file] of PAGES) {
+  if (!existsSync(`${dir}/${file}`)) {
+    out += `  ${name}: '${keep('DBCS_PACKED', name) ?? ''}',\n`;
+    continue;
+  }
   const pairs = [];
   const leads = new Set();
   for (const line of readFileSync(`${dir}/${file}`, 'utf8').split('\n')) {
@@ -63,6 +82,10 @@ out += '};\n\n';
 /* single-byte halves of the same pages */
 out += 'export const DBCS_SINGLE: Record<string, string> = {\n';
 for (const [name, file] of PAGES) {
+  if (!existsSync(`${dir}/${file}`)) {
+    out += `  ${name}: '${keep('DBCS_SINGLE', name) ?? ''}',\n`;
+    continue;
+  }
   const pairs = [];
   for (const line of readFileSync(`${dir}/${file}`, 'utf8').split('\n')) {
     const m = line.match(/^0x([0-9A-Fa-f]{2})\s+0x([0-9A-Fa-f]{4})/);

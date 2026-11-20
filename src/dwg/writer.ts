@@ -13,6 +13,7 @@
  */
 
 import { BitWriter, ByteSink, crc16 } from './bitwriter.js';
+import { splitShadowSpaces } from '../core/spaces.js';
 import { BitReader } from './bitstream.js';
 import { compressR2004 } from './compress.js';
 import { SEAL_MAGIC, encodingGroup, resbufKind } from './objects.js';
@@ -890,24 +891,24 @@ const asDib = (bmp: Uint8Array): Uint8Array =>
 
 export const writeDwg2000 = (
   drawing: Drawing, opts?: DwgWriteOptions
-): DwgWriteResult => writeDwgImpl(drawing, 2000, opts);
+): DwgWriteResult => writeDwgImpl(splitShadowSpaces(drawing), 2000, opts);
 
 /** R2004 (AC1018) page container flavor of the same writer. */
 export const writeDwg2004 = (
   drawing: Drawing, opts?: DwgWriteOptions
-): DwgWriteResult => writeDwgImpl(drawing, 2004, opts);
+): DwgWriteResult => writeDwgImpl(splitShadowSpaces(drawing), 2004, opts);
 
 /** R2018 (AC1032) — same page container, R2010+ object type/handle-size
  *  encoding. R2010 and R2013 share the layout. */
 export const writeDwg2018 = (
   drawing: Drawing, opts?: DwgWriteOptions
-): DwgWriteResult => writeDwgImpl(drawing, 2018, opts);
+): DwgWriteResult => writeDwgImpl(splitShadowSpaces(drawing), 2018, opts);
 
 /** R2007 (AC1021) — the Reed-Solomon page container, with the string
  *  stream R2007 introduced. */
 export const writeDwg2007 = (
   drawing: Drawing, opts?: DwgWriteOptions
-): DwgWriteResult => writeDwgImpl(drawing, 2007, opts);
+): DwgWriteResult => writeDwgImpl(splitShadowSpaces(drawing), 2007, opts);
 
 /** R13 (AC1012). The oldest release with the bit-packed object format:
  *  same flat section table as R2000, but each record carries its own
@@ -915,12 +916,12 @@ export const writeDwg2007 = (
  *  there is no lineweight or plot style yet. */
 export const writeDwgR13 = (
   drawing: Drawing, opts?: DwgWriteOptions
-): DwgWriteResult => writeDwgImpl(drawing, 13, opts);
+): DwgWriteResult => writeDwgImpl(splitShadowSpaces(drawing), 13, opts);
 
 /** R14 (AC1014) — R13's layout under a later signature. */
 export const writeDwgR14 = (
   drawing: Drawing, opts?: DwgWriteOptions
-): DwgWriteResult => writeDwgImpl(drawing, 14, opts);
+): DwgWriteResult => writeDwgImpl(splitShadowSpaces(drawing), 14, opts);
 
 /** The drawing with an anonymous `*T<n>` block behind every ACAD_TABLE
  *  that does not already name one. A table's block record holds its

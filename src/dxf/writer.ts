@@ -8,10 +8,11 @@
 
 import type {
   BlockDefinition, Color, Drawing, DrawingVariable, Entity, HatchBoundary, Layer, Layout,
-  MLeaderEntity, MLeaderStyle, MTextEntity, Point3, ProxyEntity, TableEntity,
+  MLeaderEntity, MLeaderStyle, MTextEntity, Point3, ProxyEntity, TableEntity, UnknownEntity,
   TableStyle, TableStyleCell, TextEntity, UnknownObject, XRecord
 } from '../core/model.js';
 import { sabToSat } from '../acis/sab.js';
+import { splitShadowSpaces } from '../core/spaces.js';
 import { nearestAci } from '../core/color.js';
 import { BitWriter } from '../dwg/bitwriter.js';
 import { BitReader } from '../dwg/bitstream.js';
@@ -99,7 +100,8 @@ export interface DxfWriteOptions {
   preserveHandles?: boolean;
 }
 
-export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): string => {
+export const writeDxf = (drawingIn: Drawing, options: DxfWriteOptions = {}): string => {
+  const drawing = splitShadowSpaces(drawingIn);
   const preserve = options.preserveHandles === true;
   const up = (s: string): string => s.trim().toUpperCase();
   const out: string[] = [];
@@ -129,8 +131,8 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
    *  space, the other layouts and the block definitions. */
   const scanEntities = (): Entity[] => {
     const out = [...drawing.entities, ...(drawing.paperSpace ?? [])];
-    for (const nm of userBlockNames) out.push(...blocks[nm].entities);
-    for (const nm of paperBlockNames) out.push(...blocks[nm].entities);
+    for (const nm of userBlockNames) { for (const e of blocks[nm].entities) out.push(e); };
+    for (const nm of paperBlockNames) { for (const e of blocks[nm].entities) out.push(e); };
     return out;
   };
 
@@ -214,7 +216,17 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
     .filter((e): e is TableEntity => e.type === 'table');
   const tableBlockOf = new Map<TableEntity, { name: string; rec: string; src?: BlockDefinition }>();
   const consumedBlocks = new Set<string>();
-  tableEntities.forEach((t, i) => {
+  /* A table whose grid the reader could not decode (0 x 0) still names
+     the *T block holding its picture. It cannot be spelled as an
+     ACAD_TABLE (a DXF reader drops a gridless table, and its picture with
+     it), so it leaves as an INSERT of that block, which stays an ordinary
+     block: what the drawing showed survives the round trip. */
+  const gridless = (t: TableEntity): boolean =>
+    !(t.numRows > 0 && t.numColumns > 0) && !!t.blockName && userBlockNames.includes(t.blockName);
+  let tIdx = 0;
+  tableEntities.forEach((t) => {
+    if (gridless(t)) return;
+    const i = tIdx++;
     const nm = t.blockName ?? '';
     const src = /^\*T/i.test(nm) && userBlockNames.includes(nm) ? blocks[nm] : undefined;
     if (src) consumedBlocks.add(nm);
@@ -303,7 +315,7 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
   };
   const allEntities = (): Entity[] => {
     const out = [...drawing.entities, ...(drawing.paperSpace ?? [])];
-    for (const nm of blockNames) out.push(...blocks[nm].entities);
+    for (const nm of blockNames) { for (const e of blocks[nm].entities) out.push(e); };
     return out;
   };
   const usesImages = allEntities().some((e) => e.type === 'image');
@@ -389,6 +401,15 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
      behavior — with nothing sealed, the picture is all there is to say. */
   const isSealedProxy = (e: Entity): e is ProxyEntity =>
     e.type === 'proxy' && !!(e.data || e.graphicsData);
+  /* A custom-class entity read from a DWG (TArch/Tangent TCH_*, ZWCAD,
+     GstarCAD, any ObjectARX application the reader has no model for)
+     holds its record sealed — the class's own data bits, string stream,
+     references and the cached display list. DXF has one spelling for
+     that: the proxy entity, exactly what the reference itself writes
+     when the application is absent. Leaving it out lost the object and
+     its picture on every DXF save. */
+  const isSealedUnknown = (e: Entity): boolean =>
+    e.type === 'unknown' && !e.tags?.length && !!e.appClass && !!(e.data || e.graphicsData);
   const proxyObjs = drawing.proxyObjects ?? [];
   /* ---- the sealed objects: ownership-preserving passthrough -------------
      A sealed object goes out under its ORIGINAL owner when that owner is
@@ -561,7 +582,7 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
         const ver = parseInt(sat, 10);
         return !(isFinite(ver) && ver >= 21800);
       }
-      case 'unknown': return !!e.tags?.length;
+      case 'unknown': return !!e.tags?.length || isSealedUnknown(e) || !!e.graphics?.length;
       case 'proxy': return !!(e.data || e.graphicsData);
       default: return true;
     }
@@ -867,8 +888,9 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
     });
   };
   for (const e of allEntities()) {
-    if (isSealedProxy(e)) {
-      addProxyClass(e.appClass, e.sourceType, 'ACAD_PROXY_ENTITY', true);
+    if (isSealedProxy(e) || isSealedUnknown(e)) {
+      const pe = e as ProxyEntity | UnknownEntity;
+      addProxyClass(pe.appClass, pe.sourceType, 'ACAD_PROXY_ENTITY', true);
     }
   }
   for (const p of proxyObjs) {
@@ -1427,8 +1449,18 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
   /* BLOCK_RECORD entries improve interop with strict R2000 readers */
   w(0, 'TABLE'); w(2, 'BLOCK_RECORD'); w(5, handle()); w(100, 'AcDbSymbolTable');
   w(70, 2 + paperBlockNames.length + blockNames.length + tableBlocks.length);
-  const brHandleOf = (nm: string): string => nm === '*Model_Space' ? msRecHandle
-    : nm === '*Paper_Space' ? psRecHandle : blockRecHandle[nm];
+  /* Block names compare case-insensitively, as the reference does: the
+     DWG reader hands the spaces back as the file spells them
+     (*MODEL_SPACE / *PAPER_SPACE in most saves), and an exact match here
+     dropped every LAYOUT object — and with it every layout tab — from a
+     DWG converted to DXF. */
+  const recByUpper = new Map<string, string>();
+  for (const [k, v] of Object.entries(blockRecHandle)) recByUpper.set(k.toUpperCase(), v);
+  const brHandleOf = (nm: string): string => {
+    const u = nm.toUpperCase();
+    return u === '*MODEL_SPACE' ? msRecHandle
+      : u === '*PAPER_SPACE' ? psRecHandle : (blockRecHandle[nm] ?? recByUpper.get(u) ?? '');
+  };
   /* Layouts and their block records must point at each other — 330 down
      from the LAYOUT object, 340 back from the BLOCK_RECORD — or AUDIT
      deletes the dictionary entry. Handles are fixed here so the table
@@ -1480,7 +1512,7 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
      point at nothing and AUDIT strips each one as "not an entity". */
   const allWritten = (): Entity[] => {
     const out = [...drawing.entities, ...(drawing.paperSpace ?? [])];
-    for (const nm of blockNames) out.push(...blocks[nm].entities);
+    for (const nm of blockNames) { for (const e of blocks[nm].entities) out.push(e); };
     return out;
   };
   const entStart = (dxfName: string, ent: Entity, subclass?: string): void => {
@@ -3122,6 +3154,14 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
 
       case 'table': {
         const tb = tableBlockOf.get(ent);
+        if (!tb && gridless(ent)) {
+          writeEntityBody({
+            ...ent, type: 'insert', blockName: ent.blockName as string,
+            position: ent.position, scale: { x: 1, y: 1, z: 1 },
+            rotation: Math.atan2(ent.direction?.y ?? 0, ent.direction?.x ?? 1)
+          } as Entity);
+          return;
+        }
         if (!tb) {
           /* a table without a record of its own (one met only inside a
              proxy's picture): the grid and the text, in place */
@@ -3161,6 +3201,20 @@ export const writeDxf = (drawing: Drawing, options: DxfWriteOptions = {}): strin
           w(0, ent.sourceType);
           writeSealedTags(ent.tags, entOut.get(ent) ?? handle(), currentOwner,
             { src: ent.handle, reactors: ent.reactors });
+          return;
+        }
+        if (isSealedUnknown(ent)) {
+          /* the sealed custom record as a proxy entity: DWG-format data
+             (70 = 0) under the version word of the filer that wrote the
+             bits, its display list, references — the application (or a
+             reader of ours) takes it back whole, and AutoCAD without the
+             application draws the cached picture */
+          entStart('ACAD_PROXY_ENTITY', ent, 'AcDbProxyEntity');
+          w(90, 498);
+          w(91, proxyClassId.get(
+            proxyClassKey(ent.appClass, ent.sourceType, 'ACAD_PROXY_ENTITY')) ?? 0);
+          const pv = proxyVersionOf(ent as unknown as Sealed);
+          writeProxyBody({ ...ent, proxyVersion: pv & 0xffff, proxyMaint: pv >>> 16 || undefined, fromDxf: false });
           return;
         }
         for (const g of ent.graphics ?? []) writeEntityBody(g);

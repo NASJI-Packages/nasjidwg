@@ -501,7 +501,7 @@ export const writeSvg = (drawing: Drawing, opts: SvgOptions = {}): string => {
             pts.push({ x: ed.center.x + ex * co - ey * si, y: ed.center.y + ex * si + ey * co });
           }
         } else {
-          pts.push(...(ed.fitPoints?.length ? ed.fitPoints : ed.controlPoints));
+          for (const q of (ed.fitPoints?.length ? ed.fitPoints : ed.controlPoints)) pts.push(q);
         }
       }
       return pts;

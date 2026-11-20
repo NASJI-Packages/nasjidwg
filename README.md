@@ -432,7 +432,9 @@ CAD text is a small format of its own, and this library speaks all of it:
   sequences from the older files.
 - **Codepages**: 29 single-byte pages (1250–1258, 874, ISO-8859-2…9, the
   DOS pages, Mac) and 5 CJK double-byte pages (932, 936, 949, 950,
-  JOHAB), generated from the Unicode tables rather than guessed.
+  JOHAB), generated from the Unicode tables rather than guessed. `ANSI_936`
+  decodes as the full Windows-936 (GBK) table, so the extended Hanzi that
+  Chinese CAD packages write outside GB2312 come back as text, not U+FFFD.
 - **MTEXT** inline formatting parsed in full — fonts, colours, stacked
   fractions, columns — through `parseMtext`.
 

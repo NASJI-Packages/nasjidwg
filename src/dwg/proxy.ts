@@ -16,7 +16,8 @@ import type { Entity, Point3 } from '../core/model.js';
 const enum Kind {
   Extents = 1, Circle = 2, CirclePt3 = 3, CircularArc = 4, CircularArc3Pt = 5,
   Polyline = 6, Polygon = 7, Mesh = 8, Shell = 9, Text = 10, Text2 = 11,
-  XLine = 12, Ray = 13, PolylineWithNormal = 32, LwPolyline = 33,
+  XLine = 12, Ray = 13, PushMatrix = 29, PushMatrix2 = 30, PopMatrix = 31,
+  PolylineWithNormal = 32, LwPolyline = 33,
   UnicodeText = 36
 }
 
@@ -34,7 +35,9 @@ const f64 = (c: Cursor): number => {
   c.pos += 8;
   return v;
 };
-const pt = (c: Cursor): Point3 => ({ x: f64(c), y: f64(c), z: f64(c) });
+const rawPt = (c: Cursor): Point3 => ({ x: f64(c), y: f64(c), z: f64(c) });
+
+const IDENTITY: number[] = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 /** Decode the cached display list of a proxy entity into real entities.
  *  Anything unrecognized is skipped; a malformed stream yields whatever
@@ -50,6 +53,37 @@ export const decodeProxyGraphics = (
     end: data.length
   };
   const base = { layer, color } as const;
+  /* The model transform stack: TArch/Tangent and other applications draw
+     each part under a pushed 4x4 matrix (row-major, translation in the
+     last column) and pop it after. Every point decoded is mapped by the
+     product of the stack; lengths by the matrix's planar scale. */
+  type M = number[];
+  const stack: M[] = [];
+  let cur: M | null = null;
+  const mul = (a: M, b: M): M => {
+    const o: M = new Array(16).fill(0);
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) {
+      let v = 0;
+      for (let j = 0; j < 4; j++) v += a[r * 4 + j] * b[j * 4 + k];
+      o[r * 4 + k] = v;
+    }
+    return o;
+  };
+  const xp = (q: Point3): Point3 => {
+    if (!cur) return q;
+    const z = q.z ?? 0, m = cur;
+    return {
+      x: m[0] * q.x + m[1] * q.y + m[2] * z + m[3],
+      y: m[4] * q.x + m[5] * q.y + m[6] * z + m[7],
+      z: m[8] * q.x + m[9] * q.y + m[10] * z + m[11]
+    };
+  };
+  const xs = (len: number): number =>
+    cur ? len * Math.sqrt(Math.abs(cur[0] * cur[5] - cur[1] * cur[4])) : len;
+  const xa = (ang: number): number =>
+    cur ? Math.atan2(cur[4] * Math.cos(ang) + cur[5] * Math.sin(ang),
+      cur[0] * Math.cos(ang) + cur[1] * Math.sin(ang)) : ang;
+  const pt = (c: Cursor): Point3 => xp(rawPt(c));
   try {
     i32(c);                               /* overall size */
     const count = i32(c);
@@ -58,11 +92,11 @@ export const decodeProxyGraphics = (
       if (c.pos + 8 > c.end) break;
       const size = i32(c);                /* includes the size and type */
       const type = i32(c);
-      const next = size > 8 ? c.pos + size - 8 : c.end;
+      const next = size >= 8 ? c.pos + size - 8 : c.end;
       switch (type) {
         case Kind.Circle: {
           const center = pt(c);
-          const radius = f64(c);
+          const radius = xs(f64(c));
           if (radius > 0) out.push({ ...base, type: 'circle', center, radius });
           break;
         }
@@ -75,11 +109,11 @@ export const decodeProxyGraphics = (
         }
         case Kind.CircularArc: {
           const center = pt(c);
-          const radius = f64(c);
-          pt(c);                          /* normal */
-          const dir = pt(c);
+          const radius = xs(f64(c));
+          rawPt(c);                       /* normal */
+          const dir = rawPt(c);
           const sweep = f64(c);
-          const start = Math.atan2(dir.y, dir.x);
+          const start = xa(Math.atan2(dir.y, dir.x));
           if (radius > 0) {
             out.push({
               ...base, type: 'arc', center, radius,
@@ -165,9 +199,9 @@ export const decodeProxyGraphics = (
         case Kind.Text2:
         case Kind.UnicodeText: {
           const position = pt(c);
-          pt(c);                          /* normal */
-          const dir = pt(c);
-          const height = f64(c);
+          rawPt(c);                       /* normal */
+          const dir = rawPt(c);
+          const height = xs(f64(c));
           f64(c);                         /* width factor */
           f64(c);                         /* oblique */
           const len = i32(c);
@@ -184,7 +218,7 @@ export const decodeProxyGraphics = (
             out.push({
               ...base, type: 'text', position, text,
               height: height > 0 ? height : 1,
-              rotation: Math.atan2(dir.y, dir.x)
+              rotation: xa(Math.atan2(dir.y, dir.x))
             });
           }
           break;
@@ -202,6 +236,21 @@ export const decodeProxyGraphics = (
               z: (second.z ?? 0) - (basePoint.z ?? 0)
             }
           });
+          break;
+        }
+        case Kind.PushMatrix:
+        case Kind.PushMatrix2: {
+          const m: M = [];
+          for (let k = 0; k < 16; k++) m.push(f64(c));
+          if (m.every(Number.isFinite)) {
+            stack.push(cur ?? IDENTITY);
+            cur = cur ? mul(cur, m) : m;
+          }
+          break;
+        }
+        case Kind.PopMatrix: {
+          const prev = stack.pop();
+          cur = !prev || prev === IDENTITY ? null : prev;
           break;
         }
         default:

@@ -357,7 +357,7 @@ export const boundaryPoints = (b: HatchBoundary): Point2[] => {
             out.push({ x: e.center.x + ex * co - ey * si, y: e.center.y + ex * si + ey * co });
           }
         } else {
-          out.push(...(e.fitPoints?.length ? e.fitPoints : e.controlPoints));
+          for (const q of (e.fitPoints?.length ? e.fitPoints : e.controlPoints)) out.push(q);
         }
       }
       return out;
@@ -826,7 +826,7 @@ export const explodeInsert = (
   const out: Entity[] = [];
   for (const child of def.entities) {
     const t = transformEntity(child, m);
-    if (t.type === 'insert') out.push(...explodeInsert(t, blocks, depth - 1), t);
+    if (t.type === 'insert') { for (const q of explodeInsert(t, blocks, depth - 1)) out.push(q); out.push(t); }
     else out.push(t);
   }
   out.push(...(ent.attributes ?? []).map(clone));
