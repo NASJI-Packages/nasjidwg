@@ -3,7 +3,8 @@
 ## 0.19.0
 
 Edge cases found by re-reading real-world drawings that 0.18 mishandled.
-Every fix has a regression test in `test/v019-edge-cases.test.ts`, built
+Calibration: against the AutoCAD-minted reference fixtures already in
+the test suite (no new AutoCAD run for this release). Every fix has a regression test in `test/v019-edge-cases.test.ts`, built
 from drawings our own writers produce — no third-party bytes.
 
 - **Layouts survive DXF.** The DXF writer matched a layout's block record
@@ -14,6 +15,11 @@ from drawings our own writers produce — no third-party bytes.
   `*Paper_Space` and a shadow `*PAPER_SPACE` block is split into distinct
   paper spaces before writing (`src/core/spaces.ts`), in DXF and in every
   DWG writer, instead of colliding on one name.
+- **Untouched layout tabs.** A tab with nothing drawn on it has an empty
+  `*Paper_Space<n>` block the readers do not list; the writers had no
+  record to point its LAYOUT at and dropped the tab (115 of the first 426
+  user drawings re-read lost their "Layout2"). The empty sheet is now
+  restored under the layout's own record handle, in DXF and DWG.
 - **Huge blocks.** `push(...array)` spreads overflowed the call stack on
   blocks with hundreds of thousands of entities; replaced with loops.
 - **Gridless tables.** An ACAD_TABLE with no cell grid is written as an
@@ -29,3 +35,6 @@ from drawings our own writers produce — no third-party bytes.
 - **GBK.** `ANSI_936` / `GBK` / `CP936` map to the Windows-936 table
   (superset of GB2312) generated from the Unicode Consortium's
   `VENDORS/MICSFT/WINDOWS/CP936.TXT`.
+- **Comparison table** (`tools/gen-comparison.mjs`, README) gains rows for
+  GBK text, Chinese CAD objects, proxy graphics and layouts — each backed
+  by the tests above or by the corpus counts quoted in the cells.

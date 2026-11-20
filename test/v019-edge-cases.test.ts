@@ -80,6 +80,27 @@ describe('layouts through DXF', () => {
   });
 });
 
+describe('an untouched layout tab (empty *Paper_Space<n>)', () => {
+  const d = base();
+  d.layouts = [
+    { name: 'Model', tabOrder: 0, blockName: '*Model_Space' },
+    { name: 'Layout1', tabOrder: 1, blockName: '*Paper_Space' },
+    { name: 'Layout2', tabOrder: 2, blockName: '*Paper_Space2', blockHandle: '23' }
+  ];
+  it('keeps the empty tab through DXF', () => {
+    const back = readDxf(text(writeDxf(d)));
+    expect((back.layouts ?? []).map((l) => l.name)).toEqual(['Model', 'Layout1', 'Layout2']);
+  });
+  it('keeps it through DWG and does not add it as a user block', () => {
+    const back = readDwg(writeDwg2018(d).data);
+    expect((back.layouts ?? []).map((l) => l.name)).toContain('Layout2');
+    expect(Object.keys(back.blocks).filter((k) => !k.startsWith('*'))).toEqual([]);
+  });
+  it('leaves the input drawing unchanged', () => {
+    expect(Object.keys(d.blocks)).not.toContain('*Paper_Space2');
+  });
+});
+
 describe('shadow *PAPER_SPACE spelling', () => {
   const d = base();
   d.paperSpace = [line(1)];

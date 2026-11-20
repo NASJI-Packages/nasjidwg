@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="2214" viewBox="0 0 1560 2214" font-family="Segoe UI, -apple-system, Roboto, Helvetica, Arial, sans-serif">
-<rect width="1560" height="2214" fill="#0a0c10"/>
-<rect x="24" y="24" width="1512" height="2166" rx="14" fill="#161b22"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="2486" viewBox="0 0 1560 2486" font-family="Segoe UI, -apple-system, Roboto, Helvetica, Arial, sans-serif">
+<rect width="1560" height="2486" fill="#0a0c10"/>
+<rect x="24" y="24" width="1512" height="2438" rx="14" fill="#161b22"/>
 <text x="54" y="82" font-size="30" font-weight="700" fill="#e6edf3">nasjidwg compared with the other open DWG/DXF libraries</text>
 <text x="54" y="110" font-size="14" fill="#9198a1">Facts checked against each project's own source and documentation. Names are used to identify the projects; no affiliation is implied.</text>
 <text x="54" y="148" font-size="18" font-weight="700" fill="#58a6ff">R2007 ACAD_TABLE solved — the last open ledger is closed</text>
@@ -128,67 +128,96 @@
 <text x="774" y="1538" font-size="15" fill="#3fb950">yes</text>
 <text x="1024" y="1538" font-size="15" fill="#8b949e">—</text>
 <text x="1274" y="1538" font-size="15" fill="#8b949e">—</text>
-<line x1="54" y1="1560" x2="1506" y2="1560" stroke="#30363d"/>
-<text x="54" y="1597" font-size="15" fill="#e6edf3">SVG / PDF / GeoJSON export</text>
-<text x="524" y="1597" font-size="15" fill="#3fb950">all three, built in</text>
-<text x="774" y="1597" font-size="15" fill="#d29922">GeoJSON only</text>
-<text x="1024" y="1597" font-size="15" fill="#d29922">SVG only</text>
-<text x="1274" y="1597" font-size="15" fill="#3fb950">all three, via add-ons</text>
-<rect x="38" y="1613" width="1484" height="47" rx="6" fill="rgba(255,255,255,0.025)"/>
-<text x="54" y="1644" font-size="15" fill="#e6edf3">Hatch pattern explosion</text>
-<text x="524" y="1644" font-size="15" fill="#3fb950">yes</text>
-<text x="774" y="1644" font-size="15" fill="#8b949e">—</text>
-<text x="1024" y="1644" font-size="15" fill="#8b949e">—</text>
-<text x="1274" y="1644" font-size="15" fill="#3fb950">yes</text>
-<text x="54" y="1691" font-size="15" fill="#e6edf3">ACIS SAB to SAT</text>
-<text x="524" y="1691" font-size="15" fill="#3fb950">yes</text>
-<text x="774" y="1691" font-size="15" fill="#3fb950">yes</text>
-<text x="1024" y="1691" font-size="15" fill="#d29922">partial</text>
-<text x="1274" y="1691" font-size="15" fill="#d29922">reads SAB, writes SAT</text>
-<line x1="54" y1="1713" x2="1506" y2="1713" stroke="#30363d"/>
-<text x="54" y="1750" font-size="15" fill="#e6edf3">Sealed passthrough of unknown</text>
-<text x="54" y="1771" font-size="15" fill="#e6edf3">objects (bit-exact, incl. proxies)</text>
-<text x="524" y="1750" font-size="15" fill="#3fb950">yes — entities,</text>
-<text x="524" y="1771" font-size="15" fill="#3fb950">objects, failed decodes</text>
-<text x="774" y="1750" font-size="15" fill="#d29922">same-version rewrite only</text>
-<text x="1024" y="1750" font-size="15" fill="#8b949e">—</text>
-<text x="1274" y="1750" font-size="15" fill="#d29922">DXF tags only</text>
-<rect x="38" y="1787" width="1484" height="68" rx="6" fill="rgba(255,255,255,0.025)"/>
-<text x="54" y="1818" font-size="15" fill="#e6edf3">Unknown data across versions</text>
-<text x="54" y="1839" font-size="15" fill="#e6edf3">(A→B→A wrap + unwrap)</text>
-<text x="524" y="1818" font-size="15" fill="#3fb950">yes</text>
-<text x="774" y="1818" font-size="15" fill="#d29922">degrades to placeholders</text>
+<rect x="38" y="1554" width="1484" height="68" rx="6" fill="rgba(255,255,255,0.025)"/>
+<text x="54" y="1585" font-size="15" fill="#e6edf3">Chinese text: GBK / CP936</text>
+<text x="54" y="1606" font-size="15" fill="#e6edf3">(ANSI_936 drawings)</text>
+<text x="524" y="1585" font-size="15" fill="#3fb950">built in — 27 user drawings:</text>
+<text x="524" y="1606" font-size="15" fill="#3fb950">454 broken characters → 0</text>
+<text x="774" y="1585" font-size="15" fill="#8b949e">not tested</text>
+<text x="1024" y="1585" font-size="15" fill="#8b949e">not tested</text>
+<text x="1274" y="1585" font-size="15" fill="#8b949e">not tested</text>
+<line x1="54" y1="1628" x2="1506" y2="1628" stroke="#30363d"/>
+<text x="54" y="1665" font-size="15" fill="#e6edf3">SVG / PDF / GeoJSON export</text>
+<text x="524" y="1665" font-size="15" fill="#3fb950">all three, built in</text>
+<text x="774" y="1665" font-size="15" fill="#d29922">GeoJSON only</text>
+<text x="1024" y="1665" font-size="15" fill="#d29922">SVG only</text>
+<text x="1274" y="1665" font-size="15" fill="#3fb950">all three, via add-ons</text>
+<rect x="38" y="1681" width="1484" height="47" rx="6" fill="rgba(255,255,255,0.025)"/>
+<text x="54" y="1712" font-size="15" fill="#e6edf3">Hatch pattern explosion</text>
+<text x="524" y="1712" font-size="15" fill="#3fb950">yes</text>
+<text x="774" y="1712" font-size="15" fill="#8b949e">—</text>
+<text x="1024" y="1712" font-size="15" fill="#8b949e">—</text>
+<text x="1274" y="1712" font-size="15" fill="#3fb950">yes</text>
+<text x="54" y="1759" font-size="15" fill="#e6edf3">ACIS SAB to SAT</text>
+<text x="524" y="1759" font-size="15" fill="#3fb950">yes</text>
+<text x="774" y="1759" font-size="15" fill="#3fb950">yes</text>
+<text x="1024" y="1759" font-size="15" fill="#d29922">partial</text>
+<text x="1274" y="1759" font-size="15" fill="#d29922">reads SAB, writes SAT</text>
+<line x1="54" y1="1781" x2="1506" y2="1781" stroke="#30363d"/>
+<text x="54" y="1818" font-size="15" fill="#e6edf3">Sealed passthrough of unknown</text>
+<text x="54" y="1839" font-size="15" fill="#e6edf3">objects (bit-exact, incl. proxies)</text>
+<text x="524" y="1818" font-size="15" fill="#3fb950">yes — entities,</text>
+<text x="524" y="1839" font-size="15" fill="#3fb950">objects, failed decodes</text>
+<text x="774" y="1818" font-size="15" fill="#d29922">same-version rewrite only</text>
 <text x="1024" y="1818" font-size="15" fill="#8b949e">—</text>
-<text x="1274" y="1818" font-size="15" fill="#8b949e">—</text>
-<text x="54" y="1886" font-size="15" fill="#e6edf3">Handle-stable rewrite</text>
-<text x="524" y="1886" font-size="15" fill="#3fb950">preserveHandles</text>
-<text x="774" y="1886" font-size="15" fill="#8b949e">—</text>
+<text x="1274" y="1818" font-size="15" fill="#d29922">DXF tags only</text>
+<rect x="38" y="1855" width="1484" height="68" rx="6" fill="rgba(255,255,255,0.025)"/>
+<text x="54" y="1886" font-size="15" fill="#e6edf3">Unknown data across versions</text>
+<text x="54" y="1907" font-size="15" fill="#e6edf3">(A→B→A wrap + unwrap)</text>
+<text x="524" y="1886" font-size="15" fill="#3fb950">yes</text>
+<text x="774" y="1886" font-size="15" fill="#d29922">degrades to placeholders</text>
 <text x="1024" y="1886" font-size="15" fill="#8b949e">—</text>
 <text x="1274" y="1886" font-size="15" fill="#8b949e">—</text>
-<rect x="38" y="1902" width="1484" height="47" rx="6" fill="rgba(255,255,255,0.025)"/>
-<text x="54" y="1933" font-size="15" fill="#e6edf3">Built-in audit / self-check</text>
-<text x="524" y="1933" font-size="15" fill="#3fb950">auditDrawing + CLI</text>
-<text x="774" y="1933" font-size="15" fill="#8b949e">—</text>
-<text x="1024" y="1933" font-size="15" fill="#8b949e">—</text>
-<text x="1274" y="1933" font-size="15" fill="#3fb950">ezdxf.audit</text>
-<text x="54" y="1980" font-size="15" fill="#e6edf3">SHX shape-font text rendering</text>
-<text x="524" y="1980" font-size="15" fill="#3fb950">full bytecode engine</text>
-<text x="774" y="1980" font-size="15" fill="#8b949e">—</text>
-<text x="1024" y="1980" font-size="15" fill="#8b949e">—</text>
-<text x="1274" y="1980" font-size="15" fill="#3fb950">yes (v1.1+)</text>
-<rect x="38" y="1996" width="1484" height="68" rx="6" fill="rgba(255,255,255,0.025)"/>
-<text x="54" y="2027" font-size="15" fill="#e6edf3">External validation vs AutoCAD</text>
-<text x="524" y="2027" font-size="15" fill="#3fb950">7 releases open in AutoCAD 2027,</text>
-<text x="524" y="2048" font-size="15" fill="#3fb950">all at AUDIT 0 errors (gated)</text>
-<text x="774" y="2027" font-size="15" fill="#8b949e">—</text>
-<text x="1024" y="2027" font-size="15" fill="#8b949e">—</text>
-<text x="1274" y="2027" font-size="15" fill="#8b949e">n/a (no DWG)</text>
-<line x1="54" y1="2070" x2="1506" y2="2070" stroke="#30363d"/>
-<text x="54" y="2107" font-size="15" fill="#e6edf3">Test fixtures</text>
-<text x="524" y="2107" font-size="15" fill="#3fb950">generated at run time,</text>
-<text x="524" y="2128" font-size="15" fill="#3fb950">nothing shipped</text>
-<text x="774" y="2107" font-size="15" fill="#e6edf3">shipped drawings</text>
-<text x="1024" y="2107" font-size="15" fill="#e6edf3">shipped drawings</text>
-<text x="1274" y="2107" font-size="15" fill="#e6edf3">shipped drawings</text>
-<text x="54" y="2170" font-size="13" fill="#9198a1">Green = does it natively&#160;&#160;&#160;Amber = partial or with caveats&#160;&#160;&#160;Grey / — = not supported, not documented, or not verified by us</text>
+<text x="54" y="1954" font-size="15" fill="#e6edf3">Chinese CAD objects (TArch 天正,</text>
+<text x="54" y="1975" font-size="15" fill="#e6edf3">ZWCAD, GstarCAD, 浩辰, TianHe)</text>
+<text x="524" y="1954" font-size="15" fill="#3fb950">kept as proxies DWG ↔ DXF —</text>
+<text x="524" y="1975" font-size="15" fill="#3fb950">6347 / 6347 in 13 TArch files</text>
+<text x="774" y="1954" font-size="15" fill="#8b949e">not tested</text>
+<text x="1024" y="1954" font-size="15" fill="#8b949e">not tested</text>
+<text x="1274" y="1954" font-size="15" fill="#8b949e">not tested</text>
+<rect x="38" y="1991" width="1484" height="68" rx="6" fill="rgba(255,255,255,0.025)"/>
+<text x="54" y="2022" font-size="15" fill="#e6edf3">Proxy graphics decode</text>
+<text x="54" y="2043" font-size="15" fill="#e6edf3">(incl. push / pop matrix)</text>
+<text x="524" y="2022" font-size="15" fill="#3fb950">yes</text>
+<text x="774" y="2022" font-size="15" fill="#8b949e">not tested</text>
+<text x="1024" y="2022" font-size="15" fill="#8b949e">not tested</text>
+<text x="1274" y="2022" font-size="15" fill="#8b949e">not tested</text>
+<text x="54" y="2090" font-size="15" fill="#e6edf3">Layouts (paper-space tabs)</text>
+<text x="54" y="2111" font-size="15" fill="#e6edf3">read + written back</text>
+<text x="524" y="2090" font-size="15" fill="#3fb950">every tab, empty sheets too,</text>
+<text x="524" y="2111" font-size="15" fill="#3fb950">DWG and DXF</text>
+<text x="774" y="2090" font-size="15" fill="#8b949e">not tested</text>
+<text x="1024" y="2090" font-size="15" fill="#8b949e">not tested</text>
+<text x="1274" y="2090" font-size="15" fill="#8b949e">not tested</text>
+<rect x="38" y="2127" width="1484" height="47" rx="6" fill="rgba(255,255,255,0.025)"/>
+<text x="54" y="2158" font-size="15" fill="#e6edf3">Handle-stable rewrite</text>
+<text x="524" y="2158" font-size="15" fill="#3fb950">preserveHandles</text>
+<text x="774" y="2158" font-size="15" fill="#8b949e">—</text>
+<text x="1024" y="2158" font-size="15" fill="#8b949e">—</text>
+<text x="1274" y="2158" font-size="15" fill="#8b949e">—</text>
+<text x="54" y="2205" font-size="15" fill="#e6edf3">Built-in audit / self-check</text>
+<text x="524" y="2205" font-size="15" fill="#3fb950">auditDrawing + CLI</text>
+<text x="774" y="2205" font-size="15" fill="#8b949e">—</text>
+<text x="1024" y="2205" font-size="15" fill="#8b949e">—</text>
+<text x="1274" y="2205" font-size="15" fill="#3fb950">ezdxf.audit</text>
+<rect x="38" y="2221" width="1484" height="47" rx="6" fill="rgba(255,255,255,0.025)"/>
+<text x="54" y="2252" font-size="15" fill="#e6edf3">SHX shape-font text rendering</text>
+<text x="524" y="2252" font-size="15" fill="#3fb950">full bytecode engine</text>
+<text x="774" y="2252" font-size="15" fill="#8b949e">—</text>
+<text x="1024" y="2252" font-size="15" fill="#8b949e">—</text>
+<text x="1274" y="2252" font-size="15" fill="#3fb950">yes (v1.1+)</text>
+<text x="54" y="2299" font-size="15" fill="#e6edf3">External validation vs AutoCAD</text>
+<text x="524" y="2299" font-size="15" fill="#3fb950">7 releases open in AutoCAD 2027,</text>
+<text x="524" y="2320" font-size="15" fill="#3fb950">all at AUDIT 0 errors (gated)</text>
+<text x="774" y="2299" font-size="15" fill="#8b949e">—</text>
+<text x="1024" y="2299" font-size="15" fill="#8b949e">—</text>
+<text x="1274" y="2299" font-size="15" fill="#8b949e">n/a (no DWG)</text>
+<line x1="54" y1="2342" x2="1506" y2="2342" stroke="#30363d"/>
+<text x="54" y="2379" font-size="15" fill="#e6edf3">Test fixtures</text>
+<text x="524" y="2379" font-size="15" fill="#3fb950">generated at run time,</text>
+<text x="524" y="2400" font-size="15" fill="#3fb950">nothing shipped</text>
+<text x="774" y="2379" font-size="15" fill="#e6edf3">shipped drawings</text>
+<text x="1024" y="2379" font-size="15" fill="#e6edf3">shipped drawings</text>
+<text x="1274" y="2379" font-size="15" fill="#e6edf3">shipped drawings</text>
+<text x="54" y="2442" font-size="13" fill="#9198a1">Green = does it natively&#160;&#160;&#160;Amber = partial or with caveats&#160;&#160;&#160;Grey / — = not supported, not documented, or not verified by us</text>
 </svg>

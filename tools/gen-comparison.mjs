@@ -61,6 +61,10 @@ const ROWS = [
   { cap: ['Arabic shaping + RTL'], cells: [g('built in'), n('—'), n('—'), n('not RTL-designed (docs)')] },
   { cap: ['MTEXT inline codes, MIF,', '\\U+ escapes'], cells: [g('full'), n('—'), n('—'), a('full parser; no MIF')] },
   { cap: ['Every DWG codepage'], cells: [g('yes'), g('yes'), n('—'), n('—')] },
+  {
+    cap: ['Chinese text: GBK / CP936', '(ANSI_936 drawings)'],
+    cells: [g('built in — 27 user drawings:', '454 broken characters → 0'), n('not tested'), n('not tested'), n('not tested')]
+  },
   null,
   { cap: ['SVG / PDF / GeoJSON export'], cells: [g('all three, built in'), a('GeoJSON only'), a('SVG only'), g('all three, via add-ons')] },
   { cap: ['Hatch pattern explosion'], cells: [g('yes'), n('—'), n('—'), g('yes')] },
@@ -73,6 +77,18 @@ const ROWS = [
   {
     cap: ['Unknown data across versions', '(A→B→A wrap + unwrap)'],
     cells: [g('yes'), a('degrades to placeholders'), n('—'), n('—')]
+  },
+  {
+    cap: ['Chinese CAD objects (TArch 天正,', 'ZWCAD, GstarCAD, 浩辰, TianHe)'],
+    cells: [g('kept as proxies DWG ↔ DXF —', '6347 / 6347 in 13 TArch files'), n('not tested'), n('not tested'), n('not tested')]
+  },
+  {
+    cap: ['Proxy graphics decode', '(incl. push / pop matrix)'],
+    cells: [g('yes'), n('not tested'), n('not tested'), n('not tested')]
+  },
+  {
+    cap: ['Layouts (paper-space tabs)', 'read + written back'],
+    cells: [g('every tab, empty sheets too,', 'DWG and DXF'), n('not tested'), n('not tested'), n('not tested')]
   },
   { cap: ['Handle-stable rewrite'], cells: [g('preserveHandles'), n('—'), n('—'), n('—')] },
   { cap: ['Built-in audit / self-check'], cells: [g('auditDrawing + CLI'), n('—'), n('—'), g('ezdxf.audit')] },
@@ -234,13 +250,15 @@ if (process.argv.includes('--png')) {
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
     'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-    'C:/Program Files/Microsoft/Edge/Application/msedge.exe'
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome', '/usr/bin/chromium'
   ].filter(existsSync);
   if (!browsers.length) {
     console.error('png: no Chrome/Edge found — SVG written, PNG skipped');
   } else {
     const wrap = join(tmpdir(), 'nasjidwg-cmp-wrap.html');
-    const fileUrl = 'file:///' + svgPath.replace(/\\/g, '/');
+    const fileUrl = 'file:///' + svgPath.replace(/\\/g, '/').replace(/^\//, '');
     writeFileSync(wrap,
       `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:${BG}}img{display:block}</style></head>`
       + `<body><img src="${fileUrl}" width="${W}" height="${H}"></body></html>`);
@@ -256,7 +274,7 @@ if (process.argv.includes('--png')) {
       `--force-device-scale-factor=${scale}`,
       `--window-size=${W},${H}`,
       `--screenshot=${pngPath}`,
-      'file:///' + wrap.replace(/\\/g, '/')
+      'file:///' + wrap.replace(/\\/g, '/').replace(/^\//, '')
     ], { timeout: 120000 });
     if (existsSync(pngPath)) console.log(`docs/comparison.png rendered (${W * scale}×${H * scale})`);
     else console.error('png: render failed', res.stderr?.toString().slice(-200));

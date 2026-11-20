@@ -31,6 +31,14 @@ cannot drift from what the repository actually does. The PNG above is the
 render GitHub will show; [docs/comparison.svg](docs/comparison.svg) is the
 vector original beside it.)
 
+New in 0.19: drawings from Chinese CAD software keep their own objects.
+TArch (天正), ZWCAD, GstarCAD, Haochen (浩辰) and TianHe custom objects
+travel DWG ↔ DXF as proxies with their class, data and graphics. In 13
+TArch user drawings 6347 of 6347 objects survived the round trip, where
+0.18 kept 329. GBK / CP936 text decodes too: across 27 ANSI_936 drawings
+the broken characters went from 454 to 0. Layout tabs are read and
+written back, including empty sheets.
+
 Three things worth pulling out of it:
 
 **Nothing it doesn't understand is ever lost.** Every record the
